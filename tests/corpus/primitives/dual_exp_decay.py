@@ -1,0 +1,28 @@
+"""Test fixture: two independent `nirx.exp` decays, for the partial-binding fold test.
+
+Binding one parameter and not the other leaves exactly one ``exp`` symbolic.
+"""
+
+from __future__ import annotations
+
+import nirx
+
+
+class DualExpDecay(nirx.SpikingPrimitive):
+    v = nirx.State(init=0.0)
+    a = nirx.State(init=0.0)
+
+    tau = nirx.Param()
+    tau_a = nirx.Param()
+    v_th = nirx.Param()
+
+    i = nirx.InputPort()
+
+    def step(self) -> None:
+        self.v = nirx.exp(-1 / self.tau) * self.v + self.i
+        self.a = nirx.exp(-1 / self.tau_a) * self.a
+
+        self.fired = self.v >= self.v_th
+
+        if self.fired:
+            self.v = 0.0
